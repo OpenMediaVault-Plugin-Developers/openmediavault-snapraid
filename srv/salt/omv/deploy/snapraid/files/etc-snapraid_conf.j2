@@ -4,6 +4,7 @@ autosave {{ config.autosave }}
 {% if not config.blocksize == 256 %}blocksize {{ config.blocksize }}{% endif %}
 {% if not config.hashsize == 16 %}hashsize {{ config.hashsize }}{% endif %}
 {% if config.nohidden | to_bool %}nohidden{% endif %}
+{% if config.snapshot | default(false) | to_bool %}snapshot{% endif %}
 # drives
 {%- for drive in drives.drive | selectattr("arrayref", "equalto", array.uuid) | rejectattr("paritysplit") %}
 {%- if drive.path | length > 0 %}

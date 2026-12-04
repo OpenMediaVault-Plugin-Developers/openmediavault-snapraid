@@ -51,6 +51,10 @@
           "type": "boolean",
           "required": true
         },
+        "snapshot": {
+          "type": "boolean",
+          "required": false
+        },
         "defaultarray": {
           "type": "string",
           "oneOf": [

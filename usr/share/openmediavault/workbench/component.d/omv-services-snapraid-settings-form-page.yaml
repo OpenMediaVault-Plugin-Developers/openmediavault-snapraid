@@ -50,6 +50,11 @@ data:
         label: _("No hidden")
         value: false
         hint: _("Excludes hidden files and directories.")
+      - type: checkbox
+        name: snapshot
+        label: _("Snapshots")
+        value: false
+        hint: _("Requires SnapRAID 15.0 or newer. Sync and scrub read from a read-only snapshot of each Btrfs, Bcachefs or ZFS data disk, so files changed during a sync do not cause errors. Data disks on other filesystems use the live data. Snapshots are kept in a hidden .snapraid directory at the root of each disk. Content files written by SnapRAID 12.x must first be upgraded by running one sync with SnapRAID 14.x. Nested mount points and bind mounts inside data disks are not supported with this option.")
       - type: select
         name: defaultarray
         label: _('Default array')
