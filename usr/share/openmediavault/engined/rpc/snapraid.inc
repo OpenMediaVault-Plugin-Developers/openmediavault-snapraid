@@ -80,6 +80,17 @@ class OMVRpcServiceSnapRaid extends \OMV\Rpc\ServiceAbstract
         $this->validateMethodContext($context, ["role" => OMV_ROLE_ADMINISTRATOR]);
         // Validate the parameters of the RPC service method.
         $this->validateMethodParams($params, "rpc.snapraid.setsettings");
+        // The 'snapshot' config option is only understood by SnapRAID >= 15.0.
+        // An older binary would refuse to load the generated config.
+        if (array_key_exists("snapshot", $params) &&
+            boolvalEx($params['snapshot'])) {
+            $version = $this->getSnapraidBinaryVersion();
+            if (is_null($version) || version_compare($version, "15.0", "<")) {
+                throw new \OMV\Exception(sprintf(
+                    gettext("Snapshots require SnapRAID 15.0 or newer. Installed version: %s"),
+                    is_null($version) ? gettext("unknown") : $version));
+            }
+        }
         // Get the existing configuration object.
         $db = \OMV\Config\Database::getInstance();
         $object = $db->get("conf.service.snapraid");
@@ -586,6 +597,29 @@ class OMVRpcServiceSnapRaid extends \OMV\Rpc\ServiceAbstract
         $object->set("emptydir", $params['emptydir']);
         $db->set($object);
         return $object->getAssoc();
+    }
+
+    /**
+     * Get the version reported by the snapraid binary itself, e.g. "15.2".
+     * The binary is checked instead of the package so that self-built
+     * installs are detected correctly.
+     * @return string|null The version, or NULL if it cannot be determined.
+     */
+    private function getSnapraidBinaryVersion()
+    {
+        $output = [];
+        $cmd = new \OMV\System\Process("snapraid", "-V");
+        $cmd->setQuiet(true);
+        $cmd->execute($output, $exitStatus);
+        if (0 !== $exitStatus || empty($output)) {
+            return null;
+        }
+        // Output looks like "SnapRAID CLI v15.2 by Andrea Mazzoleni, ..."
+        // (older versions print "snapraid v12.4 by ...").
+        if (1 !== preg_match('/v(\d+(?:\.\d+)*)/', $output[0], $matches)) {
+            return null;
+        }
+        return $matches[1];
     }
 
     function getVersion($params, $context)
